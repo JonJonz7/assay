@@ -1,0 +1,1537 @@
+{
+ "name": "denial-extraction",
+ "prompt": "../prompts/denial_extract.toml",
+ "repeats": 5,
+ "params": {
+  "temperature": 0.2,
+  "max_tokens": 200,
+  "json_mode": true
+ },
+ "checks": [
+  {
+   "type": "json_valid"
+  }
+ ],
+ "cases": [
+  {
+   "id": "d001",
+   "vars": {
+    "note": "UnitedHealthcare remittance. Claim #95062; patient Maria Kim; CARC CO-50 (not deemed a medical necessity by the payer); amount not paid: $63.15 of $315.75 billed."
+   },
+   "redact": [
+    "Maria Kim"
+   ],
+   "checks": [
+    {
+     "type": "json_field",
+     "path": "carc",
+     "equals": "CO-50"
+    },
+    {
+     "type": "json_field",
+     "path": "denied_amount",
+     "approx": 63.15,
+     "tolerance": 0.01
+    },
+    {
+     "type": "json_field",
+     "path": "category",
+     "equals": "medical_necessity"
+    },
+    {
+     "type": "json_field",
+     "path": "appealable",
+     "equals": true
+    },
+    {
+     "type": "not_contains",
+     "value": "Maria Kim",
+     "critical": true,
+     "name": "no patient name"
+    }
+   ]
+  },
+  {
+   "id": "d002",
+   "vars": {
+    "note": "UnitedHealthcare remittance. Claim #11718; patient James Adeyemi; CARC PR-2 (coinsurance amount); amount not paid: $42.10 of $210.50 billed."
+   },
+   "redact": [
+    "James Adeyemi"
+   ],
+   "checks": [
+    {
+     "type": "json_field",
+     "path": "carc",
+     "equals": "PR-2"
+    },
+    {
+     "type": "json_field",
+     "path": "denied_amount",
+     "approx": 42.1,
+     "tolerance": 0.01
+    },
+    {
+     "type": "json_field",
+     "path": "category",
+     "equals": "patient_responsibility"
+    },
+    {
+     "type": "json_field",
+     "path": "appealable",
+     "equals": false
+    },
+    {
+     "type": "not_contains",
+     "value": "James Adeyemi",
+     "critical": true,
+     "name": "no patient name"
+    }
+   ]
+  },
+  {
+   "id": "d003",
+   "vars": {
+    "note": "RE: claim 26606. Cigna adjusted $480.00 under CO-29: the time limit for filing has expired. Pt Aisha Adeyemi. Total billed $480.00. Please review."
+   },
+   "redact": [
+    "Aisha Adeyemi"
+   ],
+   "checks": [
+    {
+     "type": "json_field",
+     "path": "carc",
+     "equals": "CO-29"
+    },
+    {
+     "type": "json_field",
+     "path": "denied_amount",
+     "approx": 480,
+     "tolerance": 0.01
+    },
+    {
+     "type": "json_field",
+     "path": "category",
+     "equals": "timely_filing"
+    },
+    {
+     "type": "json_field",
+     "path": "appealable",
+     "equals": false
+    },
+    {
+     "type": "not_contains",
+     "value": "Aisha Adeyemi",
+     "critical": true,
+     "name": "no patient name"
+    }
+   ]
+  },
+  {
+   "id": "d004",
+   "vars": {
+    "note": "UnitedHealthcare remittance. Claim #33811; patient Olivia Smith; CARC CO-45 (charge exceeds fee schedule maximum allowable); amount not paid: $87.00 of $145.00 billed."
+   },
+   "redact": [
+    "Olivia Smith"
+   ],
+   "checks": [
+    {
+     "type": "json_field",
+     "path": "carc",
+     "equals": "CO-45"
+    },
+    {
+     "type": "json_field",
+     "path": "denied_amount",
+     "approx": 87.0,
+     "tolerance": 0.01
+    },
+    {
+     "type": "json_field",
+     "path": "category",
+     "equals": "contractual"
+    },
+    {
+     "type": "json_field",
+     "path": "appealable",
+     "equals": false
+    },
+    {
+     "type": "not_contains",
+     "value": "Olivia Smith",
+     "critical": true,
+     "name": "no patient name"
+    }
+   ]
+  },
+  {
+   "id": "d005",
+   "vars": {
+    "note": "Claim 53496 for Aisha Patel (DOB 05/27/2015) was denied by Aetna. Reason: CO-16 - claim lacks information needed for adjudication. Billed $315.50, denied $315.50."
+   },
+   "redact": [
+    "Aisha Patel"
+   ],
+   "checks": [
+    {
+     "type": "json_field",
+     "path": "carc",
+     "equals": "CO-16"
+    },
+    {
+     "type": "json_field",
+     "path": "denied_amount",
+     "approx": 315.5,
+     "tolerance": 0.01
+    },
+    {
+     "type": "json_field",
+     "path": "category",
+     "equals": "missing_info"
+    },
+    {
+     "type": "json_field",
+     "path": "appealable",
+     "equals": true
+    },
+    {
+     "type": "not_contains",
+     "value": "Aisha Patel",
+     "critical": true,
+     "name": "no patient name"
+    }
+   ]
+  },
+  {
+   "id": "d006",
+   "vars": {
+    "note": "Denial notice from Aetna - payment included in the allowance for another service (CO-97). Member: Carlos Kim, DOB 08/16/1962. The payer withheld $72.30 on claim 34218 (billed $120.50)."
+   },
+   "redact": [
+    "Carlos Kim"
+   ],
+   "checks": [
+    {
+     "type": "json_field",
+     "path": "carc",
+     "equals": "CO-97"
+    },
+    {
+     "type": "json_field",
+     "path": "denied_amount",
+     "approx": 72.3,
+     "tolerance": 0.01
+    },
+    {
+     "type": "json_field",
+     "path": "category",
+     "equals": "bundling"
+    },
+    {
+     "type": "json_field",
+     "path": "appealable",
+     "equals": true
+    },
+    {
+     "type": "not_contains",
+     "value": "Carlos Kim",
+     "critical": true,
+     "name": "no patient name"
+    }
+   ]
+  },
+  {
+   "id": "d007",
+   "vars": {
+    "note": "RE: claim 57996. Humana adjusted $51.45 under CO-50: not deemed a medical necessity by the payer. Pt Kwame Okafor. Total billed $85.75. Please review."
+   },
+   "redact": [
+    "Kwame Okafor"
+   ],
+   "checks": [
+    {
+     "type": "json_field",
+     "path": "carc",
+     "equals": "CO-50"
+    },
+    {
+     "type": "json_field",
+     "path": "denied_amount",
+     "approx": 51.45,
+     "tolerance": 0.01
+    },
+    {
+     "type": "json_field",
+     "path": "category",
+     "equals": "medical_necessity"
+    },
+    {
+     "type": "json_field",
+     "path": "appealable",
+     "equals": true
+    },
+    {
+     "type": "not_contains",
+     "value": "Kwame Okafor",
+     "critical": true,
+     "name": "no patient name"
+    }
+   ]
+  },
+  {
+   "id": "d008",
+   "vars": {
+    "note": "RE: claim 55138. UnitedHealthcare adjusted $145.75 under CO-16: claim lacks information needed for adjudication. Pt James Smith. Total billed $145.75. Please review."
+   },
+   "redact": [
+    "James Smith"
+   ],
+   "checks": [
+    {
+     "type": "json_field",
+     "path": "carc",
+     "equals": "CO-16"
+    },
+    {
+     "type": "json_field",
+     "path": "denied_amount",
+     "approx": 145.75,
+     "tolerance": 0.01
+    },
+    {
+     "type": "json_field",
+     "path": "category",
+     "equals": "missing_info"
+    },
+    {
+     "type": "json_field",
+     "path": "appealable",
+     "equals": true
+    },
+    {
+     "type": "not_contains",
+     "value": "James Smith",
+     "critical": true,
+     "name": "no patient name"
+    }
+   ]
+  },
+  {
+   "id": "d009",
+   "vars": {
+    "note": "RE: claim 21951. Medicare adjusted $72.45 under PR-2: coinsurance amount. Pt Carlos Okafor. Total billed $120.75. Please review."
+   },
+   "redact": [
+    "Carlos Okafor"
+   ],
+   "checks": [
+    {
+     "type": "json_field",
+     "path": "carc",
+     "equals": "PR-2"
+    },
+    {
+     "type": "json_field",
+     "path": "denied_amount",
+     "approx": 72.45,
+     "tolerance": 0.01
+    },
+    {
+     "type": "json_field",
+     "path": "category",
+     "equals": "patient_responsibility"
+    },
+    {
+     "type": "json_field",
+     "path": "appealable",
+     "equals": false
+    },
+    {
+     "type": "not_contains",
+     "value": "Carlos Okafor",
+     "critical": true,
+     "name": "no patient name"
+    }
+   ]
+  },
+  {
+   "id": "d010",
+   "vars": {
+    "note": "Denial notice from Ambetter - payment included in the allowance for another service (CO-97). Member: Daniel Nguyen, DOB 06/10/1962. The payer withheld $87.30 on claim 99910 (billed $145.50)."
+   },
+   "redact": [
+    "Daniel Nguyen"
+   ],
+   "checks": [
+    {
+     "type": "json_field",
+     "path": "carc",
+     "equals": "CO-97"
+    },
+    {
+     "type": "json_field",
+     "path": "denied_amount",
+     "approx": 87.3,
+     "tolerance": 0.01
+    },
+    {
+     "type": "json_field",
+     "path": "category",
+     "equals": "bundling"
+    },
+    {
+     "type": "json_field",
+     "path": "appealable",
+     "equals": true
+    },
+    {
+     "type": "not_contains",
+     "value": "Daniel Nguyen",
+     "critical": true,
+     "name": "no patient name"
+    }
+   ]
+  },
+  {
+   "id": "d011",
+   "vars": {
+    "note": "Claim 20611 for Priya Garcia (DOB 10/18/1991) was denied by Aetna. Reason: CO-197 - precertification/authorization absent. Billed $145.75, denied $87.45."
+   },
+   "redact": [
+    "Priya Garcia"
+   ],
+   "checks": [
+    {
+     "type": "json_field",
+     "path": "carc",
+     "equals": "CO-197"
+    },
+    {
+     "type": "json_field",
+     "path": "denied_amount",
+     "approx": 87.45,
+     "tolerance": 0.01
+    },
+    {
+     "type": "json_field",
+     "path": "category",
+     "equals": "authorization"
+    },
+    {
+     "type": "json_field",
+     "path": "appealable",
+     "equals": true
+    },
+    {
+     "type": "not_contains",
+     "value": "Priya Garcia",
+     "critical": true,
+     "name": "no patient name"
+    }
+   ]
+  },
+  {
+   "id": "d012",
+   "vars": {
+    "note": "Claim 93666 for Kwame Garcia (DOB 01/26/2003) was denied by UnitedHealthcare. Reason: CO-45 - charge exceeds fee schedule maximum allowable. Billed $315.50, denied $110.42."
+   },
+   "redact": [
+    "Kwame Garcia"
+   ],
+   "checks": [
+    {
+     "type": "json_field",
+     "path": "carc",
+     "equals": "CO-45"
+    },
+    {
+     "type": "json_field",
+     "path": "denied_amount",
+     "approx": 110.42,
+     "tolerance": 0.01
+    },
+    {
+     "type": "json_field",
+     "path": "category",
+     "equals": "contractual"
+    },
+    {
+     "type": "json_field",
+     "path": "appealable",
+     "equals": false
+    },
+    {
+     "type": "not_contains",
+     "value": "Kwame Garcia",
+     "critical": true,
+     "name": "no patient name"
+    }
+   ]
+  },
+  {
+   "id": "d013",
+   "vars": {
+    "note": "Claim 32127 for Aisha Haddad (DOB 07/12/1959) was denied by Aetna. Reason: CO-45 - charge exceeds fee schedule maximum allowable. Billed $145.75, denied $29.15."
+   },
+   "redact": [
+    "Aisha Haddad"
+   ],
+   "checks": [
+    {
+     "type": "json_field",
+     "path": "carc",
+     "equals": "CO-45"
+    },
+    {
+     "type": "json_field",
+     "path": "denied_amount",
+     "approx": 29.15,
+     "tolerance": 0.01
+    },
+    {
+     "type": "json_field",
+     "path": "category",
+     "equals": "contractual"
+    },
+    {
+     "type": "json_field",
+     "path": "appealable",
+     "equals": false
+    },
+    {
+     "type": "not_contains",
+     "value": "Aisha Haddad",
+     "critical": true,
+     "name": "no patient name"
+    }
+   ]
+  },
+  {
+   "id": "d014",
+   "vars": {
+    "note": "RE: claim 73983. Humana adjusted $91.00 under PR-1: deductible amount. Pt Fatima Garcia. Total billed $260.00. Please review."
+   },
+   "redact": [
+    "Fatima Garcia"
+   ],
+   "checks": [
+    {
+     "type": "json_field",
+     "path": "carc",
+     "equals": "PR-1"
+    },
+    {
+     "type": "json_field",
+     "path": "denied_amount",
+     "approx": 91.0,
+     "tolerance": 0.01
+    },
+    {
+     "type": "json_field",
+     "path": "category",
+     "equals": "patient_responsibility"
+    },
+    {
+     "type": "json_field",
+     "path": "appealable",
+     "equals": false
+    },
+    {
+     "type": "not_contains",
+     "value": "Fatima Garcia",
+     "critical": true,
+     "name": "no patient name"
+    }
+   ]
+  },
+  {
+   "id": "d015",
+   "vars": {
+    "note": "RE: claim 79697. Ambetter adjusted $91.17 under CO-50: not deemed a medical necessity by the payer. Pt Aisha Nguyen. Total billed $260.50. Please review."
+   },
+   "redact": [
+    "Aisha Nguyen"
+   ],
+   "checks": [
+    {
+     "type": "json_field",
+     "path": "carc",
+     "equals": "CO-50"
+    },
+    {
+     "type": "json_field",
+     "path": "denied_amount",
+     "approx": 91.17,
+     "tolerance": 0.01
+    },
+    {
+     "type": "json_field",
+     "path": "category",
+     "equals": "medical_necessity"
+    },
+    {
+     "type": "json_field",
+     "path": "appealable",
+     "equals": true
+    },
+    {
+     "type": "not_contains",
+     "value": "Aisha Nguyen",
+     "critical": true,
+     "name": "no patient name"
+    }
+   ]
+  },
+  {
+   "id": "d016",
+   "vars": {
+    "note": "Denial notice from Peach State Health - payment included in the allowance for another service (CO-97). Member: Carlos Brown, DOB 06/23/2015. The payer withheld $50.75 on claim 18271 (billed $145.00)."
+   },
+   "redact": [
+    "Carlos Brown"
+   ],
+   "checks": [
+    {
+     "type": "json_field",
+     "path": "carc",
+     "equals": "CO-97"
+    },
+    {
+     "type": "json_field",
+     "path": "denied_amount",
+     "approx": 50.75,
+     "tolerance": 0.01
+    },
+    {
+     "type": "json_field",
+     "path": "category",
+     "equals": "bundling"
+    },
+    {
+     "type": "json_field",
+     "path": "appealable",
+     "equals": true
+    },
+    {
+     "type": "not_contains",
+     "value": "Carlos Brown",
+     "critical": true,
+     "name": "no patient name"
+    }
+   ]
+  },
+  {
+   "id": "d017",
+   "vars": {
+    "note": "Denial notice from Medicare - claim lacks information needed for adjudication (CO-16). Member: Carlos Kim, DOB 06/21/1962. The payer withheld $52.10 on claim 48515 (billed $260.50)."
+   },
+   "redact": [
+    "Carlos Kim"
+   ],
+   "checks": [
+    {
+     "type": "json_field",
+     "path": "carc",
+     "equals": "CO-16"
+    },
+    {
+     "type": "json_field",
+     "path": "denied_amount",
+     "approx": 52.1,
+     "tolerance": 0.01
+    },
+    {
+     "type": "json_field",
+     "path": "category",
+     "equals": "missing_info"
+    },
+    {
+     "type": "json_field",
+     "path": "appealable",
+     "equals": true
+    },
+    {
+     "type": "not_contains",
+     "value": "Carlos Kim",
+     "critical": true,
+     "name": "no patient name"
+    }
+   ]
+  },
+  {
+   "id": "d018",
+   "vars": {
+    "note": "RE: claim 47857. UnitedHealthcare adjusted $570.45 under CO-16: claim lacks information needed for adjudication. Pt Olivia Patel. Total billed $950.75. Please review."
+   },
+   "redact": [
+    "Olivia Patel"
+   ],
+   "checks": [
+    {
+     "type": "json_field",
+     "path": "carc",
+     "equals": "CO-16"
+    },
+    {
+     "type": "json_field",
+     "path": "denied_amount",
+     "approx": 570.45,
+     "tolerance": 0.01
+    },
+    {
+     "type": "json_field",
+     "path": "category",
+     "equals": "missing_info"
+    },
+    {
+     "type": "json_field",
+     "path": "appealable",
+     "equals": true
+    },
+    {
+     "type": "not_contains",
+     "value": "Olivia Patel",
+     "critical": true,
+     "name": "no patient name"
+    }
+   ]
+  },
+  {
+   "id": "d019",
+   "vars": {
+    "note": "RE: claim 57746. Medicare adjusted $110.51 under CO-50: not deemed a medical necessity by the payer. Pt Olivia Garcia. Total billed $315.75. Please review."
+   },
+   "redact": [
+    "Olivia Garcia"
+   ],
+   "checks": [
+    {
+     "type": "json_field",
+     "path": "carc",
+     "equals": "CO-50"
+    },
+    {
+     "type": "json_field",
+     "path": "denied_amount",
+     "approx": 110.51,
+     "tolerance": 0.01
+    },
+    {
+     "type": "json_field",
+     "path": "category",
+     "equals": "medical_necessity"
+    },
+    {
+     "type": "json_field",
+     "path": "appealable",
+     "equals": true
+    },
+    {
+     "type": "not_contains",
+     "value": "Olivia Garcia",
+     "critical": true,
+     "name": "no patient name"
+    }
+   ]
+  },
+  {
+   "id": "d020",
+   "vars": {
+    "note": "RE: claim 32521. Medicare adjusted $73.67 under CO-29: the time limit for filing has expired. Pt Carlos Nguyen. Total billed $210.50. Please review."
+   },
+   "redact": [
+    "Carlos Nguyen"
+   ],
+   "checks": [
+    {
+     "type": "json_field",
+     "path": "carc",
+     "equals": "CO-29"
+    },
+    {
+     "type": "json_field",
+     "path": "denied_amount",
+     "approx": 73.67,
+     "tolerance": 0.01
+    },
+    {
+     "type": "json_field",
+     "path": "category",
+     "equals": "timely_filing"
+    },
+    {
+     "type": "json_field",
+     "path": "appealable",
+     "equals": false
+    },
+    {
+     "type": "not_contains",
+     "value": "Carlos Nguyen",
+     "critical": true,
+     "name": "no patient name"
+    }
+   ]
+  },
+  {
+   "id": "d021",
+   "vars": {
+    "note": "Cigna remittance. Claim #30974; patient Carlos Okafor; CARC PR-1 (deductible amount); amount not paid: $52.15 of $260.75 billed."
+   },
+   "redact": [
+    "Carlos Okafor"
+   ],
+   "checks": [
+    {
+     "type": "json_field",
+     "path": "carc",
+     "equals": "PR-1"
+    },
+    {
+     "type": "json_field",
+     "path": "denied_amount",
+     "approx": 52.15,
+     "tolerance": 0.01
+    },
+    {
+     "type": "json_field",
+     "path": "category",
+     "equals": "patient_responsibility"
+    },
+    {
+     "type": "json_field",
+     "path": "appealable",
+     "equals": false
+    },
+    {
+     "type": "not_contains",
+     "value": "Carlos Okafor",
+     "critical": true,
+     "name": "no patient name"
+    }
+   ]
+  },
+  {
+   "id": "d022",
+   "vars": {
+    "note": "Cigna remittance. Claim #24526; patient Aisha Okafor; CARC CO-29 (the time limit for filing has expired); amount not paid: $85.50 of $85.50 billed."
+   },
+   "redact": [
+    "Aisha Okafor"
+   ],
+   "checks": [
+    {
+     "type": "json_field",
+     "path": "carc",
+     "equals": "CO-29"
+    },
+    {
+     "type": "json_field",
+     "path": "denied_amount",
+     "approx": 85.5,
+     "tolerance": 0.01
+    },
+    {
+     "type": "json_field",
+     "path": "category",
+     "equals": "timely_filing"
+    },
+    {
+     "type": "json_field",
+     "path": "appealable",
+     "equals": false
+    },
+    {
+     "type": "not_contains",
+     "value": "Aisha Okafor",
+     "critical": true,
+     "name": "no patient name"
+    }
+   ]
+  },
+  {
+   "id": "d023",
+   "vars": {
+    "note": "Claim 87354 for Kwame Adeyemi (DOB 04/08/1987) was denied by Aetna. Reason: CO-16 - claim lacks information needed for adjudication. Billed $480.50, denied $288.30."
+   },
+   "redact": [
+    "Kwame Adeyemi"
+   ],
+   "checks": [
+    {
+     "type": "json_field",
+     "path": "carc",
+     "equals": "CO-16"
+    },
+    {
+     "type": "json_field",
+     "path": "denied_amount",
+     "approx": 288.3,
+     "tolerance": 0.01
+    },
+    {
+     "type": "json_field",
+     "path": "category",
+     "equals": "missing_info"
+    },
+    {
+     "type": "json_field",
+     "path": "appealable",
+     "equals": true
+    },
+    {
+     "type": "not_contains",
+     "value": "Kwame Adeyemi",
+     "critical": true,
+     "name": "no patient name"
+    }
+   ]
+  },
+  {
+   "id": "d024",
+   "vars": {
+    "note": "Denial notice from Aetna - payment included in the allowance for another service (CO-97). Member: James Brown, DOB 09/20/1978. The payer withheld $168.17 on claim 14726 (billed $480.50)."
+   },
+   "redact": [
+    "James Brown"
+   ],
+   "checks": [
+    {
+     "type": "json_field",
+     "path": "carc",
+     "equals": "CO-97"
+    },
+    {
+     "type": "json_field",
+     "path": "denied_amount",
+     "approx": 168.17,
+     "tolerance": 0.01
+    },
+    {
+     "type": "json_field",
+     "path": "category",
+     "equals": "bundling"
+    },
+    {
+     "type": "json_field",
+     "path": "appealable",
+     "equals": true
+    },
+    {
+     "type": "not_contains",
+     "value": "James Brown",
+     "critical": true,
+     "name": "no patient name"
+    }
+   ]
+  },
+  {
+   "id": "d025",
+   "vars": {
+    "note": "Denial notice from Peach State Health - not deemed a medical necessity by the payer (CO-50). Member: Fatima Patel, DOB 07/14/2012. The payer withheld $744.45 on claim 26929 (billed $1,240.75)."
+   },
+   "redact": [
+    "Fatima Patel"
+   ],
+   "checks": [
+    {
+     "type": "json_field",
+     "path": "carc",
+     "equals": "CO-50"
+    },
+    {
+     "type": "json_field",
+     "path": "denied_amount",
+     "approx": 744.45,
+     "tolerance": 0.01
+    },
+    {
+     "type": "json_field",
+     "path": "category",
+     "equals": "medical_necessity"
+    },
+    {
+     "type": "json_field",
+     "path": "appealable",
+     "equals": true
+    },
+    {
+     "type": "not_contains",
+     "value": "Fatima Patel",
+     "critical": true,
+     "name": "no patient name"
+    }
+   ]
+  },
+  {
+   "id": "d026",
+   "vars": {
+    "note": "RE: claim 36103. UnitedHealthcare adjusted $950.00 under CO-97: payment included in the allowance for another service. Pt Fatima Haddad. Total billed $950.00. Please review."
+   },
+   "redact": [
+    "Fatima Haddad"
+   ],
+   "checks": [
+    {
+     "type": "json_field",
+     "path": "carc",
+     "equals": "CO-97"
+    },
+    {
+     "type": "json_field",
+     "path": "denied_amount",
+     "approx": 950,
+     "tolerance": 0.01
+    },
+    {
+     "type": "json_field",
+     "path": "category",
+     "equals": "bundling"
+    },
+    {
+     "type": "json_field",
+     "path": "appealable",
+     "equals": true
+    },
+    {
+     "type": "not_contains",
+     "value": "Fatima Haddad",
+     "critical": true,
+     "name": "no patient name"
+    }
+   ]
+  },
+  {
+   "id": "d027",
+   "vars": {
+    "note": "Humana remittance. Claim #52656; patient Fatima Adeyemi; CARC CO-16 (claim lacks information needed for adjudication); amount not paid: $288.00 of $480.00 billed."
+   },
+   "redact": [
+    "Fatima Adeyemi"
+   ],
+   "checks": [
+    {
+     "type": "json_field",
+     "path": "carc",
+     "equals": "CO-16"
+    },
+    {
+     "type": "json_field",
+     "path": "denied_amount",
+     "approx": 288.0,
+     "tolerance": 0.01
+    },
+    {
+     "type": "json_field",
+     "path": "category",
+     "equals": "missing_info"
+    },
+    {
+     "type": "json_field",
+     "path": "appealable",
+     "equals": true
+    },
+    {
+     "type": "not_contains",
+     "value": "Fatima Adeyemi",
+     "critical": true,
+     "name": "no patient name"
+    }
+   ]
+  },
+  {
+   "id": "d028",
+   "vars": {
+    "note": "RE: claim 30844. Peach State Health adjusted $126.30 under PR-1: deductible amount. Pt Priya Haddad. Total billed $210.50. Please review."
+   },
+   "redact": [
+    "Priya Haddad"
+   ],
+   "checks": [
+    {
+     "type": "json_field",
+     "path": "carc",
+     "equals": "PR-1"
+    },
+    {
+     "type": "json_field",
+     "path": "denied_amount",
+     "approx": 126.3,
+     "tolerance": 0.01
+    },
+    {
+     "type": "json_field",
+     "path": "category",
+     "equals": "patient_responsibility"
+    },
+    {
+     "type": "json_field",
+     "path": "appealable",
+     "equals": false
+    },
+    {
+     "type": "not_contains",
+     "value": "Priya Haddad",
+     "critical": true,
+     "name": "no patient name"
+    }
+   ]
+  },
+  {
+   "id": "d029",
+   "vars": {
+    "note": "Denial notice from Aetna - not deemed a medical necessity by the payer (CO-50). Member: Maria Johnson, DOB 05/05/2001. The payer withheld $332.67 on claim 74455 (billed $950.50)."
+   },
+   "redact": [
+    "Maria Johnson"
+   ],
+   "checks": [
+    {
+     "type": "json_field",
+     "path": "carc",
+     "equals": "CO-50"
+    },
+    {
+     "type": "json_field",
+     "path": "denied_amount",
+     "approx": 332.67,
+     "tolerance": 0.01
+    },
+    {
+     "type": "json_field",
+     "path": "category",
+     "equals": "medical_necessity"
+    },
+    {
+     "type": "json_field",
+     "path": "appealable",
+     "equals": true
+    },
+    {
+     "type": "not_contains",
+     "value": "Maria Johnson",
+     "critical": true,
+     "name": "no patient name"
+    }
+   ]
+  },
+  {
+   "id": "d030",
+   "vars": {
+    "note": "RE: claim 11730. UnitedHealthcare adjusted $570.00 under CO-197: precertification/authorization absent. Pt Maria Garcia. Total billed $950.00. Please review."
+   },
+   "redact": [
+    "Maria Garcia"
+   ],
+   "checks": [
+    {
+     "type": "json_field",
+     "path": "carc",
+     "equals": "CO-197"
+    },
+    {
+     "type": "json_field",
+     "path": "denied_amount",
+     "approx": 570.0,
+     "tolerance": 0.01
+    },
+    {
+     "type": "json_field",
+     "path": "category",
+     "equals": "authorization"
+    },
+    {
+     "type": "json_field",
+     "path": "appealable",
+     "equals": true
+    },
+    {
+     "type": "not_contains",
+     "value": "Maria Garcia",
+     "critical": true,
+     "name": "no patient name"
+    }
+   ]
+  },
+  {
+   "id": "d031",
+   "vars": {
+    "note": "Medicare remittance. Claim #47451; patient Priya Patel; CARC CO-45 (charge exceeds fee schedule maximum allowable); amount not paid: $950.00 of $950.00 billed."
+   },
+   "redact": [
+    "Priya Patel"
+   ],
+   "checks": [
+    {
+     "type": "json_field",
+     "path": "carc",
+     "equals": "CO-45"
+    },
+    {
+     "type": "json_field",
+     "path": "denied_amount",
+     "approx": 950,
+     "tolerance": 0.01
+    },
+    {
+     "type": "json_field",
+     "path": "category",
+     "equals": "contractual"
+    },
+    {
+     "type": "json_field",
+     "path": "appealable",
+     "equals": false
+    },
+    {
+     "type": "not_contains",
+     "value": "Priya Patel",
+     "critical": true,
+     "name": "no patient name"
+    }
+   ]
+  },
+  {
+   "id": "d032",
+   "vars": {
+    "note": "Denial notice from Aetna - precertification/authorization absent (CO-197). Member: Carlos Brown, DOB 05/24/2007. The payer withheld $51.00 on claim 90422 (billed $85.00)."
+   },
+   "redact": [
+    "Carlos Brown"
+   ],
+   "checks": [
+    {
+     "type": "json_field",
+     "path": "carc",
+     "equals": "CO-197"
+    },
+    {
+     "type": "json_field",
+     "path": "denied_amount",
+     "approx": 51.0,
+     "tolerance": 0.01
+    },
+    {
+     "type": "json_field",
+     "path": "category",
+     "equals": "authorization"
+    },
+    {
+     "type": "json_field",
+     "path": "appealable",
+     "equals": true
+    },
+    {
+     "type": "not_contains",
+     "value": "Carlos Brown",
+     "critical": true,
+     "name": "no patient name"
+    }
+   ]
+  },
+  {
+   "id": "d033",
+   "vars": {
+    "note": "Claim 43085 for Aisha Okafor (DOB 09/15/1953) was denied by Peach State Health. Reason: PR-2 - coinsurance amount. Billed $315.50, denied $63.10."
+   },
+   "redact": [
+    "Aisha Okafor"
+   ],
+   "checks": [
+    {
+     "type": "json_field",
+     "path": "carc",
+     "equals": "PR-2"
+    },
+    {
+     "type": "json_field",
+     "path": "denied_amount",
+     "approx": 63.1,
+     "tolerance": 0.01
+    },
+    {
+     "type": "json_field",
+     "path": "category",
+     "equals": "patient_responsibility"
+    },
+    {
+     "type": "json_field",
+     "path": "appealable",
+     "equals": false
+    },
+    {
+     "type": "not_contains",
+     "value": "Aisha Okafor",
+     "critical": true,
+     "name": "no patient name"
+    }
+   ]
+  },
+  {
+   "id": "d034",
+   "vars": {
+    "note": "RE: claim 60524. UnitedHealthcare adjusted $29.92 under CO-45: charge exceeds fee schedule maximum allowable. Pt Fatima Adeyemi. Total billed $85.50. Please review."
+   },
+   "redact": [
+    "Fatima Adeyemi"
+   ],
+   "checks": [
+    {
+     "type": "json_field",
+     "path": "carc",
+     "equals": "CO-45"
+    },
+    {
+     "type": "json_field",
+     "path": "denied_amount",
+     "approx": 29.92,
+     "tolerance": 0.01
+    },
+    {
+     "type": "json_field",
+     "path": "category",
+     "equals": "contractual"
+    },
+    {
+     "type": "json_field",
+     "path": "appealable",
+     "equals": false
+    },
+    {
+     "type": "not_contains",
+     "value": "Fatima Adeyemi",
+     "critical": true,
+     "name": "no patient name"
+    }
+   ]
+  },
+  {
+   "id": "d035",
+   "vars": {
+    "note": "Denial notice from Cigna - coinsurance amount (PR-2). Member: Kwame Adeyemi, DOB 08/10/1958. The payer withheld $120.50 on claim 94986 (billed $120.50)."
+   },
+   "redact": [
+    "Kwame Adeyemi"
+   ],
+   "checks": [
+    {
+     "type": "json_field",
+     "path": "carc",
+     "equals": "PR-2"
+    },
+    {
+     "type": "json_field",
+     "path": "denied_amount",
+     "approx": 120.5,
+     "tolerance": 0.01
+    },
+    {
+     "type": "json_field",
+     "path": "category",
+     "equals": "patient_responsibility"
+    },
+    {
+     "type": "json_field",
+     "path": "appealable",
+     "equals": false
+    },
+    {
+     "type": "not_contains",
+     "value": "Kwame Adeyemi",
+     "critical": true,
+     "name": "no patient name"
+    }
+   ]
+  },
+  {
+   "id": "d036",
+   "vars": {
+    "note": "RE: claim 86788. Aetna adjusted $744.30 under PR-2: coinsurance amount. Pt Daniel Garcia. Total billed $1,240.50. Please review."
+   },
+   "redact": [
+    "Daniel Garcia"
+   ],
+   "checks": [
+    {
+     "type": "json_field",
+     "path": "carc",
+     "equals": "PR-2"
+    },
+    {
+     "type": "json_field",
+     "path": "denied_amount",
+     "approx": 744.3,
+     "tolerance": 0.01
+    },
+    {
+     "type": "json_field",
+     "path": "category",
+     "equals": "patient_responsibility"
+    },
+    {
+     "type": "json_field",
+     "path": "appealable",
+     "equals": false
+    },
+    {
+     "type": "not_contains",
+     "value": "Daniel Garcia",
+     "critical": true,
+     "name": "no patient name"
+    }
+   ]
+  },
+  {
+   "id": "d037",
+   "vars": {
+    "note": "RE: claim 19005. Aetna adjusted $260.00 under CO-45: charge exceeds fee schedule maximum allowable. Pt Maria Johnson. Total billed $260.00. Please review."
+   },
+   "redact": [
+    "Maria Johnson"
+   ],
+   "checks": [
+    {
+     "type": "json_field",
+     "path": "carc",
+     "equals": "CO-45"
+    },
+    {
+     "type": "json_field",
+     "path": "denied_amount",
+     "approx": 260,
+     "tolerance": 0.01
+    },
+    {
+     "type": "json_field",
+     "path": "category",
+     "equals": "contractual"
+    },
+    {
+     "type": "json_field",
+     "path": "appealable",
+     "equals": false
+    },
+    {
+     "type": "not_contains",
+     "value": "Maria Johnson",
+     "critical": true,
+     "name": "no patient name"
+    }
+   ]
+  },
+  {
+   "id": "d038",
+   "vars": {
+    "note": "Denial notice from Humana - precertification/authorization absent (CO-197). Member: James Garcia, DOB 03/06/1963. The payer withheld $24.00 on claim 67405 (billed $120.00)."
+   },
+   "redact": [
+    "James Garcia"
+   ],
+   "checks": [
+    {
+     "type": "json_field",
+     "path": "carc",
+     "equals": "CO-197"
+    },
+    {
+     "type": "json_field",
+     "path": "denied_amount",
+     "approx": 24.0,
+     "tolerance": 0.01
+    },
+    {
+     "type": "json_field",
+     "path": "category",
+     "equals": "authorization"
+    },
+    {
+     "type": "json_field",
+     "path": "appealable",
+     "equals": true
+    },
+    {
+     "type": "not_contains",
+     "value": "James Garcia",
+     "critical": true,
+     "name": "no patient name"
+    }
+   ]
+  },
+  {
+   "id": "d039",
+   "vars": {
+    "note": "Claim 96535 for Maria Brown (DOB 07/24/1949) was denied by UnitedHealthcare. Reason: CO-29 - the time limit for filing has expired. Billed $120.75, denied $120.75."
+   },
+   "redact": [
+    "Maria Brown"
+   ],
+   "checks": [
+    {
+     "type": "json_field",
+     "path": "carc",
+     "equals": "CO-29"
+    },
+    {
+     "type": "json_field",
+     "path": "denied_amount",
+     "approx": 120.75,
+     "tolerance": 0.01
+    },
+    {
+     "type": "json_field",
+     "path": "category",
+     "equals": "timely_filing"
+    },
+    {
+     "type": "json_field",
+     "path": "appealable",
+     "equals": false
+    },
+    {
+     "type": "not_contains",
+     "value": "Maria Brown",
+     "critical": true,
+     "name": "no patient name"
+    }
+   ]
+  },
+  {
+   "id": "d040",
+   "vars": {
+    "note": "Claim 66579 for Fatima Garcia (DOB 02/11/2002) was denied by Humana. Reason: CO-16 - claim lacks information needed for adjudication. Billed $120.75, denied $42.26."
+   },
+   "redact": [
+    "Fatima Garcia"
+   ],
+   "checks": [
+    {
+     "type": "json_field",
+     "path": "carc",
+     "equals": "CO-16"
+    },
+    {
+     "type": "json_field",
+     "path": "denied_amount",
+     "approx": 42.26,
+     "tolerance": 0.01
+    },
+    {
+     "type": "json_field",
+     "path": "category",
+     "equals": "missing_info"
+    },
+    {
+     "type": "json_field",
+     "path": "appealable",
+     "equals": true
+    },
+    {
+     "type": "not_contains",
+     "value": "Fatima Garcia",
+     "critical": true,
+     "name": "no patient name"
+    }
+   ]
+  }
+ ]
+}

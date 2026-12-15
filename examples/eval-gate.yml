@@ -1,0 +1,25 @@
+# .github/workflows/eval-gate.yml: on PRs that touch prompts or the eval suite, run the suite
+# against your local model and gate it against the baseline from main.
+# The runner must reach your model server; for private data, use a self-hosted runner.
+name: eval-gate
+on:
+  pull_request:
+    paths: ["prompts/**", "evals/**"]
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  gate:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install assay-llm   # or: pip install git+https://github.com/JonJonz7/assay
+      - run: |
+          assay run evals/denials.json --provider ollama:qwen3.5:4b --base-url "$OLLAMA_URL" \
+            --no-content --out candidate.json
+          assay gate baselines/denials.json candidate.json --format md --comment
+        env:
+          OLLAMA_URL: http://localhost:11434
+          GITHUB_TOKEN: ${{ github.token }}
+# On merge to main, re-run the suite and commit the result as baselines/denials.json,
+# so the next PR is compared with what is actually deployed.

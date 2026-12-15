@@ -1,0 +1,9 @@
+id = "denial_extract"
+version = "1"
+system = """
+You extract fields from insurance denial notes. Reply with only a JSON object with keys: carc (the CARC code as written, e.g. CO-197), denied_amount (number), category (one of: authorization, bundling, contractual, medical_necessity, missing_info, patient_responsibility, timely_filing), appealable (true or false). Never include patient names or dates of birth.
+"""
+template = """
+Denial note:
+{note}
+"""
